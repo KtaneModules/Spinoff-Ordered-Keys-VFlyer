@@ -1,0 +1,410 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="initial-scale=1">
+    <title>XORdered Keys — Keep Talking and Nobody Explodes Module</title>
+    <link rel="stylesheet" type="text/css" href="css/font.css">
+    <link rel="stylesheet" type="text/css" href="css/normalize.css">
+    <link rel="stylesheet" type="text/css" href="css/main.css">
+    <script src="js/ruleseed.js"></script>
+    <script src="js/jquery.3.7.0.min.js"></script>
+    <script>
+        let distinctCombos = [
+            null,
+            ["A"], // 1 value
+            ["AA","AB"], // 2 values
+            ["AAA","AAB","ABA","ABB","ABC"], // 3 values
+            ["AAAA","AAAB","AABA","AABB","AABC",
+            "ABAA","ABAB","ABAC","ABBA","ABBB",
+            "ABBC","ABCA","ABCB","ABCC","ABCD"], // 4 values
+            ["AAAAA","AAAAB","AAABA","AAABB",
+            "AAABC","AABAA","AABAB","AABAC",
+            "AABBA","AABBB","AABBC","AABCA",
+            "AABCB","AABCC","AABCD","ABAAA",
+            "ABAAB","ABAAC","ABABA","ABABB",
+            "ABABC","ABACA","ABACB","ABACC",
+            "ABACD","ABBAA","ABBAB","ABBAC",
+            "ABBBA","ABBBB","ABBBC","ABBCA",
+            "ABBCB","ABBCC","ABBCD","ABCAA",
+            "ABCAB","ABCAC","ABCAD","ABCBA",
+            "ABCBB","ABCBC","ABCBD","ABCCA",
+            "ABCCB","ABCCC","ABCCD","ABCDA",
+            "ABCDB","ABCDC","ABCDD","ABCDE"], // 5 values
+            ["AAAAAA","AAAAAB","AAAABA","AAAABB","AAAABC","AAABAA","AAABAB",
+            "AAABAC","AAABBA","AAABBB","AAABBC","AAABCA","AAABCB","AAABCC",
+            "AAABCD","AABAAA","AABAAB","AABAAC","AABABA","AABABB","AABABC",
+            "AABACA","AABACB","AABACC","AABACD","AABBAA","AABBAB","AABBAC",
+            "AABBBA","AABBBB","AABBBC","AABBCA","AABBCB","AABBCC","AABBCD",
+            "AABCAA","AABCAB","AABCAC","AABCAD","AABCBA","AABCBB","AABCBC",
+            "AABCBD","AABCCA","AABCCB","AABCCC","AABCCD","AABCDA","AABCDB",
+            "AABCDC","AABCDD","AABCDE","ABAAAA","ABAAAB","ABAAAC","ABAABA",
+            "ABAABB","ABAABC","ABAACA","ABAACB","ABAACC","ABAACD","ABABAA",
+            "ABABAB","ABABAC","ABABBA","ABABBB","ABABBC","ABABCA","ABABCB",
+            "ABABCC","ABABCD","ABACAA","ABACAB","ABACAC","ABACAD","ABACBA",
+            "ABACBB","ABACBC","ABACBD","ABACCA","ABACCB","ABACCC","ABACCD",
+            "ABACDA","ABACDB","ABACDC","ABACDD","ABACDE","ABBAAA","ABBAAB",
+            "ABBAAC","ABBABA","ABBABB","ABBABC","ABBACA","ABBACB","ABBACC",
+            "ABBACD","ABBBAA","ABBBAB","ABBBAC","ABBBBA","ABBBBB","ABBBBC",
+            "ABBBCA","ABBBCB","ABBBCC","ABBBCD","ABBCAA","ABBCAB","ABBCAC",
+            "ABBCAD","ABBCBA","ABBCBB","ABBCBC","ABBCBD","ABBCCA","ABBCCB",
+            "ABBCCC","ABBCCD","ABBCDA","ABBCDB","ABBCDC","ABBCDD","ABBCDE",
+            "ABCAAA","ABCAAB","ABCAAC","ABCAAD","ABCABA","ABCABB","ABCABC",
+            "ABCABD","ABCACA","ABCACB","ABCACC","ABCACD","ABCADA","ABCADB",
+            "ABCADC","ABCADD","ABCADE","ABCBAA","ABCBAB","ABCBAC","ABCBAD",
+            "ABCBBA","ABCBBB","ABCBBC","ABCBBD","ABCBCA","ABCBCB","ABCBCC",
+            "ABCBCD","ABCBDA","ABCBDB","ABCBDC","ABCBDD","ABCBDE","ABCCAA",
+            "ABCCAB","ABCCAC","ABCCAD","ABCCBA","ABCCBB","ABCCBC","ABCCBD",
+            "ABCCCA","ABCCCB","ABCCCC","ABCCCD","ABCCDA","ABCCDB","ABCCDC",
+            "ABCCDD","ABCCDE","ABCDAA","ABCDAB","ABCDAC","ABCDAD","ABCDAE",
+            "ABCDBA","ABCDBB","ABCDBC","ABCDBD","ABCDBE","ABCDCA","ABCDCB",
+            "ABCDCC","ABCDCD","ABCDCE","ABCDDA","ABCDDB","ABCDDC","ABCDDD",
+            "ABCDDE","ABCDEA","ABCDEB","ABCDEC","ABCDED","ABCDEE","ABCDEF"]
+            // 6 values
+        ];
+        let permutations = [[]];
+        function GeneratePermutation(amount)
+        {
+            if (permutations.length > 1) return;
+            
+            for (let x = 0; x < amount; x++)
+            {
+                let nextPermutation = [];
+                permutations.forEach((combo) => { // For each combo currently
+                    let available = [];
+                    for (let y = 0; y < amount; y++)
+                        if (!combo.includes(y))
+                            available.push(y);
+                    //console.log(available);
+                    available.forEach((item) => {
+                    nextPermutation.push(combo.concat([item]));
+                    })
+                    //console.log(combo);
+                });
+                permutations = nextPermutation;
+            }
+			//console.log(permutations);
+            //permutations.forEach((combo) => console.log(combo));
+        }
+        
+        
+        let tableCombos = [];
+        let valueTableCombos = [];
+        function setDefaultRules(rng)
+        {
+            setRules(rng);
+        }
+        function setRules(rng)
+        {
+			// Distinct Combination Table Generation
+            for (let x = 4; x < 7; x++)
+            {
+                let newTable = rng.shuffleFisherYates(distinctCombos[x]);
+                tableCombos.push(rng.shuffleArray(newTable));
+            }
+			// Value Table Generatation
+            GeneratePermutation(6);
+            for (let x = 0; x < 3; x++)
+            {
+				let completedTable = [];
+				let remainingPermutations = permutations.slice();
+				rng.shuffleFisherYates(remainingPermutations);
+				let usedValuesEach = [[],[],[],[],[],[]];
+				for (let y = 0; y < 6; y++)
+				{
+					let pickedPermutation = remainingPermutations[rng.next(0, remainingPermutations.length)];
+					completedTable.push(pickedPermutation);
+					// Keep track of values that are used here.
+					pickedPermutation.forEach((value, idx) => {
+						usedValuesEach[idx].push(value);
+					});
+					// So that it can be filtered here.
+					let nextRemainingPermutations = [];
+					remainingPermutations.forEach((aCombo) => {
+						let notIncluded = true;
+						for (let x = 0; notIncluded && x < aCombo.length; x++)
+							notIncluded = !usedValuesEach[x].includes(aCombo[x]);
+						if (notIncluded)
+							nextRemainingPermutations.push(aCombo);
+					});
+					//console.log(nextRemainingPermutations.length);
+					remainingPermutations = nextRemainingPermutations;
+				}
+				valueTableCombos.push(completedTable);
+			}
+			console.log(valueTableCombos);
+            DisplayResults();
+        }
+        function DisplayResults()
+        {
+            //Distinct combinations tables
+            for (let cnt = 4; cnt <= 6; cnt++)
+            {
+                let distCur = $(".rsDist" + cnt);
+                for (let x = 0; x < distCur.length; x++)
+                    distCur[x].innerText = tableCombos[cnt - 4][x];
+            }
+            let valuesToLabels = [
+                ["A","D","E","F","H","I"],
+                ["S","T","U","V","X","Z"],
+                ["1","2","3","4","5","6"]
+            ];
+			for (let x = 0; x < 3; x++)
+			{
+				let rsCellCur = $(".rsCell" + ["A","B","C"][x]);
+				let curTableFlattened = valueTableCombos[x].flat();
+				console.log(curTableFlattened);
+                for (let y = 0; y < rsCellCur.length; y++)
+                    rsCellCur[y].innerText = valuesToLabels[x][curTableFlattened[y]];
+			}
+			
+        }
+        
+    </script>
+    <script src="js/ktane-utils.js"></script>
+    <style>
+        .flavour-texts
+        {
+            margin-bottom: 30px;
+            position: relative;
+        }
+        .flavour-texts p.flavour-text
+        {
+            position: absolute;
+        }
+        .page-footer::before
+        { content: "Page " }
+        .page-footer::after
+        { content: " of 5" }
+        .black { background-color: black; color: #ddd; }
+        .blue { background-color: blue; color: #ddd; }
+        .green { background-color: lime; color: black; }
+        .cyan { background-color: cyan; color: black; }
+        .red { background-color: red; color: black; }
+        .magenta { background-color: magenta; color: black; }
+        .yellow { background-color: yellow; color: black; }
+        .white { background-color: white; color: black; }
+    </style>
+</head>
+<body>
+    <div class="section">
+        <div class="page page-bg-01">
+            <div class="page-header">
+                <span class="page-header-doc-title">Keep Talking and Nobody Explodes Mod</span>
+                <span class="page-header-section-title">XORdered Keys</span>
+            </div>
+            <div class="page-content">
+                <img src="img/Component/Ordered Keys.svg" class="diagram">
+                <h2>On the XORs of Ordered Keys</h2>
+                <div class="flavour-texts">
+                    <p style="color: gray" class="flavour-text">The keys you see right now are not the keys you are wanting to see.</p>
+                    <p style="left: 10px; top: 2px; color: lightgray;" class="flavour-text">The keys you see right now are not the keys you wanted to see.</p>
+                </div>
+                <p class="appendix-reference" id="appendix-reference">See <a href="Appendix ORDER.html">Appendix ORDER</a> for identifying modules in Ordered Keys family.</p>
+                <p>This module consists of 6 colored keys, each of which is labeled with a colored number.</p>
+                <p>Hovering over this key will reveal another key with a different label and color. This key is consistent outside of resets on this module.</p>
+                <p>The possible colors for both the keys and the numbers labelling them are: (R)ed, (G)reen, (B)lue, (C)yan, (M)agenta, (Y)ellow.<br>
+                Any of the numbers 1 - 6 may appear on each of the keys.</p>
+                <p>The key that is shown when hovered over is known as the “mask”.
+                This “mask” applies an XOR operation to a hidden key that results in the key displayed when that key is not hovered over:</p>
+                <ul>
+                    <li>For each RGB channel on the keys’ color, if exactly one channel is active on either key, the resulting channel of the displayed key color is also active.</li>
+                    <li>For each RGB channel on the keys’ label color, if exactly one channel is active on either key, the resulting channel of the displayed label color is also active.</li>
+                    <li>For each significant binary digit on the keys’ label’s binary representation, if there is exactly one bit that is a 1 in the same position, the resulting bit in the displayed label’s binary representation is also 1.</li>
+                </ul>
+                <p>If colorblind mode is enabled, the display will show the color of the displayed key on the left and the “mask” on the right, abbreviated as the following, with “M:” on the right key:<br>
+                <code>&lt;key color&gt;&lt;label&gt;&lt;label color&gt;</code></p>
+                <p>Selecting 2 keys will swap the hidden keys and display the results after swapping those two.
+                To trick the module into disarming itself, make ALL keys display a white key with the label 0 in black, while avoiding invalid states.
+                White keys labelled with a black 0 are automatically pressed and cannot be swapped with another. Invalid states are determined on the next set of pages.</p>
+            </div>
+            <div class="page-footer relative-footer">1</div>
+        </div>
+        <div class="page page-bg-01">
+            <div class="page-header">
+                <span class="page-header-doc-title">Keep Talking and Nobody Explodes Mod</span>
+                <span class="page-header-section-title">XORdered Keys</span>
+            </div>
+            <div class="page-content">
+                <h3>Invalid State Handling</h3>
+                <p>Whenever an invalid state is reached, the module will use this system for each infraction every time a pair of keys are swapped. <strong>At most one infraction can occur per swap.</strong></p>
+                <ol class="listPenalty">
+                    <li>Play a fake strike sound, keys swapped remain in their new locations.</li>
+                    <li>Incur a strike, keys swapped are reverted back to their last locations, <strong>keys swapped back into an invalid state do not incur an extra infraction.</strong></li>
+                    <li>Incur a strike, reset this module entirely.</li>
+                </ol>
+                <p><strong>The module will always generate a path such that each state to the solved state is always valid.</strong></p>
+                <h4>General Invalid States</h4>
+                <ul>
+                    <li>Any of the displayed keys are white without the label 0 in black.</li>
+                    <li>Any of the displayed keys are white and have a label of 0, but not in black.</li>
+                    <li>Any of the displayed keys are white and have a label of a non-zero digit in black.</li>
+                    <li>Any of the displayed keys are not white and have the label 0 in any color other than black.</li>
+                    <li>Any of the displayed keys are not white and have a label of a non-zero digit in black.</li>
+                    <li>Any of the displayed keys are not white and have a label of 0 in black.</li>
+                    <li>Any of the displayed keys are black.</li>
+                    <li>Any of the displayed keys have a white label.</li>
+                    <li>Any of the displayed keys have the label 7.</li>
+                </ul>
+            </div>
+            <div class="page-footer relative-footer">2</div>
+        </div>
+        <div class="page page-bg-01">
+            <div class="page-header">
+                <span class="page-header-doc-title">Keep Talking and Nobody Explodes Mod</span>
+                <span class="page-header-section-title">XORdered Keys</span>
+            </div>
+            <div class="page-content">
+                <h4>Focused Invalid States</h4>
+                <p>If none of the keys would cause any of the General Invalid States to be met, this process is used instead.
+                <strong>Ignoring positions that have white keys with a black 0 label displayed,</strong> both the masked and displayed keys use these following tables to determine if the current state is valid or not.</p>
+                <div class="hstack gap2">
+                    <div>
+                        <p class="centered"><strong>Table A</strong></p>
+                        <table class="centered">
+                            <tr><td class="corner"></td><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th><th>6</th></tr>
+                            <tr><th>B</th><td class="rsCellA"></td><td class="rsCellA"></td><td class="rsCellA"></td><td class="rsCellA"></td><td class="rsCellA"></td><td class="rsCellA"></td></tr>
+                            <tr><th>G</th><td class="rsCellA"></td><td class="rsCellA"></td><td class="rsCellA"></td><td class="rsCellA"></td><td class="rsCellA"></td><td class="rsCellA"></td></tr>
+                            <tr><th>C</th><td class="rsCellA"></td><td class="rsCellA"></td><td class="rsCellA"></td><td class="rsCellA"></td><td class="rsCellA"></td><td class="rsCellA"></td></tr>
+                            <tr><th>R</th><td class="rsCellA"></td><td class="rsCellA"></td><td class="rsCellA"></td><td class="rsCellA"></td><td class="rsCellA"></td><td class="rsCellA"></td></tr>
+                            <tr><th>M</th><td class="rsCellA"></td><td class="rsCellA"></td><td class="rsCellA"></td><td class="rsCellA"></td><td class="rsCellA"></td><td class="rsCellA"></td></tr>
+                            <tr><th>Y</th><td class="rsCellA"></td><td class="rsCellA"></td><td class="rsCellA"></td><td class="rsCellA"></td><td class="rsCellA"></td><td class="rsCellA"></td></tr>
+                        </table>
+                    </div>
+                    <div>
+                        <p class="centered"><strong>Table B</strong></p>
+                        <table class="centered">
+                            <tr><td class="corner"></td><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th><th>6</th></tr>
+                            <tr><th>B</th><td class="rsCellB"></td><td class="rsCellB"></td><td class="rsCellB"></td><td class="rsCellB"></td><td class="rsCellB"></td><td class="rsCellB"></td></tr>
+                            <tr><th>G</th><td class="rsCellB"></td><td class="rsCellB"></td><td class="rsCellB"></td><td class="rsCellB"></td><td class="rsCellB"></td><td class="rsCellB"></td></tr>
+                            <tr><th>C</th><td class="rsCellB"></td><td class="rsCellB"></td><td class="rsCellB"></td><td class="rsCellB"></td><td class="rsCellB"></td><td class="rsCellB"></td></tr>
+                            <tr><th>R</th><td class="rsCellB"></td><td class="rsCellB"></td><td class="rsCellB"></td><td class="rsCellB"></td><td class="rsCellB"></td><td class="rsCellB"></td></tr>
+                            <tr><th>M</th><td class="rsCellB"></td><td class="rsCellB"></td><td class="rsCellB"></td><td class="rsCellB"></td><td class="rsCellB"></td><td class="rsCellB"></td></tr>
+                            <tr><th>Y</th><td class="rsCellB"></td><td class="rsCellB"></td><td class="rsCellB"></td><td class="rsCellB"></td><td class="rsCellB"></td><td class="rsCellB"></td></tr>
+                        </table>
+                    </div>
+                    <div>
+                        <p class="centered"><strong>Table C</strong></p>
+                        <table class="centered">
+                            <tr><td class="corner"></td><th>S</th><th>T</th><th>U</th><th>V</th><th>X</th><th>Z</th></tr>
+                            <tr><th>A</th><td class="rsCellC"></td><td class="rsCellC"></td><td class="rsCellC"></td><td class="rsCellC"></td><td class="rsCellC"></td><td class="rsCellC"></td></tr>
+                            <tr><th>D</th><td class="rsCellC"></td><td class="rsCellC"></td><td class="rsCellC"></td><td class="rsCellC"></td><td class="rsCellC"></td><td class="rsCellC"></td></tr>
+                            <tr><th>E</th><td class="rsCellC"></td><td class="rsCellC"></td><td class="rsCellC"></td><td class="rsCellC"></td><td class="rsCellC"></td><td class="rsCellC"></td></tr>
+                            <tr><th>F</th><td class="rsCellC"></td><td class="rsCellC"></td><td class="rsCellC"></td><td class="rsCellC"></td><td class="rsCellC"></td><td class="rsCellC"></td></tr>
+                            <tr><th>H</th><td class="rsCellC"></td><td class="rsCellC"></td><td class="rsCellC"></td><td class="rsCellC"></td><td class="rsCellC"></td><td class="rsCellC"></td></tr>
+                            <tr><th>I</th><td class="rsCellC"></td><td class="rsCellC"></td><td class="rsCellC"></td><td class="rsCellC"></td><td class="rsCellC"></td><td class="rsCellC"></td></tr>
+                        </table>
+                    </div>
+                </div>
+                <p>Table A uses the color of the key as the row and the position of the key as the column, 1 being the left-most key.<br>
+                Table B uses the color of the label on the key as the row and the label of the key as the column.<br>
+                Table C uses the result of the previous 2 tables.</p>
+                <p>By only considering the order of the distinct values present and the number of keys that can be swapped,
+                each table provided in the next set of pages contain a list of all possible combinations that are present.</p>
+                <ul>
+                    <li>Combinations that consist of 3 or fewer values are always valid; as such their tables are never needed.</li>
+                    <li>Combinations that consist of 4 values are not valid if the displayed combination share the same column as the masked combination.</li>
+                    <li>Combinations that consist of 5 values are not valid if the displayed combination is on the same row, or a bishop’s move away from the masked combination.</li>
+                    <li>Combinations that consist of 6 values are not valid if the displayed combination is a queen’s move away from the masked combination.</li>
+                </ul>
+            </div>
+            <div class="page-footer relative-footer">3</div>
+        </div>
+        <div class="page page-bg-01">
+            <div class="page-header">
+                <span class="page-header-doc-title">Keep Talking and Nobody Explodes Mod</span>
+                <span class="page-header-section-title">XORdered Keys</span>
+            </div>
+            <div class="page-content">
+                <table class="centered">
+                    <tr><td class="rsDist6"></td><td class="rsDist6"></td><td class="rsDist6"></td><td class="rsDist6"></td><td class="rsDist6"></td><td class="rsDist6"></td><td class="rsDist6"></td></tr>
+                    <tr><td class="rsDist6"></td><td class="rsDist6"></td><td class="rsDist6"></td><td class="rsDist6"></td><td class="rsDist6"></td><td class="rsDist6"></td><td class="rsDist6"></td></tr>
+                    <tr><td class="rsDist6"></td><td class="rsDist6"></td><td class="rsDist6"></td><td class="rsDist6"></td><td class="rsDist6"></td><td class="rsDist6"></td><td class="rsDist6"></td></tr>
+                    <tr><td class="rsDist6"></td><td class="rsDist6"></td><td class="rsDist6"></td><td class="rsDist6"></td><td class="rsDist6"></td><td class="rsDist6"></td><td class="rsDist6"></td></tr>
+                    <tr><td class="rsDist6"></td><td class="rsDist6"></td><td class="rsDist6"></td><td class="rsDist6"></td><td class="rsDist6"></td><td class="rsDist6"></td><td class="rsDist6"></td></tr>
+                    <tr><td class="rsDist6"></td><td class="rsDist6"></td><td class="rsDist6"></td><td class="rsDist6"></td><td class="rsDist6"></td><td class="rsDist6"></td><td class="rsDist6"></td></tr>
+                    <tr><td class="rsDist6"></td><td class="rsDist6"></td><td class="rsDist6"></td><td class="rsDist6"></td><td class="rsDist6"></td><td class="rsDist6"></td><td class="rsDist6"></td></tr>
+                    <tr><td class="rsDist6"></td><td class="rsDist6"></td><td class="rsDist6"></td><td class="rsDist6"></td><td class="rsDist6"></td><td class="rsDist6"></td><td class="rsDist6"></td></tr>
+                    <tr><td class="rsDist6"></td><td class="rsDist6"></td><td class="rsDist6"></td><td class="rsDist6"></td><td class="rsDist6"></td><td class="rsDist6"></td><td class="rsDist6"></td></tr>
+                    <tr><td class="rsDist6"></td><td class="rsDist6"></td><td class="rsDist6"></td><td class="rsDist6"></td><td class="rsDist6"></td><td class="rsDist6"></td><td class="rsDist6"></td></tr>
+                    <tr><td class="rsDist6"></td><td class="rsDist6"></td><td class="rsDist6"></td><td class="rsDist6"></td><td class="rsDist6"></td><td class="rsDist6"></td><td class="rsDist6"></td></tr>
+                    <tr><td class="rsDist6"></td><td class="rsDist6"></td><td class="rsDist6"></td><td class="rsDist6"></td><td class="rsDist6"></td><td class="rsDist6"></td><td class="rsDist6"></td></tr>
+                    <tr><td class="rsDist6"></td><td class="rsDist6"></td><td class="rsDist6"></td><td class="rsDist6"></td><td class="rsDist6"></td><td class="rsDist6"></td><td class="rsDist6"></td></tr>
+                    <tr><td class="rsDist6"></td><td class="rsDist6"></td><td class="rsDist6"></td><td class="rsDist6"></td><td class="rsDist6"></td><td class="rsDist6"></td><td class="rsDist6"></td></tr>
+                    <tr><td class="rsDist6"></td><td class="rsDist6"></td><td class="rsDist6"></td><td class="rsDist6"></td><td class="rsDist6"></td><td class="rsDist6"></td><td class="rsDist6"></td></tr>
+                    <tr><td class="rsDist6"></td><td class="rsDist6"></td><td class="rsDist6"></td><td class="rsDist6"></td><td class="rsDist6"></td><td class="rsDist6"></td><td class="rsDist6"></td></tr>
+                    <tr><td class="rsDist6"></td><td class="rsDist6"></td><td class="rsDist6"></td><td class="rsDist6"></td><td class="rsDist6"></td><td class="rsDist6"></td><td class="rsDist6"></td></tr>
+                    <tr><td class="rsDist6"></td><td class="rsDist6"></td><td class="rsDist6"></td><td class="rsDist6"></td><td class="rsDist6"></td><td class="rsDist6"></td><td class="rsDist6"></td></tr>
+                    <tr><td class="rsDist6"></td><td class="rsDist6"></td><td class="rsDist6"></td><td class="rsDist6"></td><td class="rsDist6"></td><td class="rsDist6"></td><td class="rsDist6"></td></tr>
+                    <tr><td class="rsDist6"></td><td class="rsDist6"></td><td class="rsDist6"></td><td class="rsDist6"></td><td class="rsDist6"></td><td class="rsDist6"></td><td class="rsDist6"></td></tr>
+                    <tr><td class="rsDist6"></td><td class="rsDist6"></td><td class="rsDist6"></td><td class="rsDist6"></td><td class="rsDist6"></td><td class="rsDist6"></td><td class="rsDist6"></td></tr>
+                    <tr><td class="rsDist6"></td><td class="rsDist6"></td><td class="rsDist6"></td><td class="rsDist6"></td><td class="rsDist6"></td><td class="rsDist6"></td><td class="rsDist6"></td></tr>
+                    <tr><td class="rsDist6"></td><td class="rsDist6"></td><td class="rsDist6"></td><td class="rsDist6"></td><td class="rsDist6"></td><td class="rsDist6"></td><td class="rsDist6"></td></tr>
+                    <tr><td class="rsDist6"></td><td class="rsDist6"></td><td class="rsDist6"></td><td class="rsDist6"></td><td class="rsDist6"></td><td class="rsDist6"></td><td class="rsDist6"></td></tr>
+                    <tr><td class="rsDist6"></td><td class="rsDist6"></td><td class="rsDist6"></td><td class="rsDist6"></td><td class="rsDist6"></td><td class="rsDist6"></td><td class="rsDist6"></td></tr>
+                    <tr><td class="rsDist6"></td><td class="rsDist6"></td><td class="rsDist6"></td><td class="rsDist6"></td><td class="rsDist6"></td><td class="rsDist6"></td><td class="rsDist6"></td></tr>
+                    <tr><td class="rsDist6"></td><td class="rsDist6"></td><td class="rsDist6"></td><td class="rsDist6"></td><td class="rsDist6"></td><td class="rsDist6"></td><td class="rsDist6"></td></tr>
+                    <tr><td class="rsDist6"></td><td class="rsDist6"></td><td class="rsDist6"></td><td class="rsDist6"></td><td class="rsDist6"></td><td class="rsDist6"></td><td class="rsDist6"></td></tr>
+                    <tr><td class="rsDist6"></td><td class="rsDist6"></td><td class="rsDist6"></td><td class="rsDist6"></td><td class="rsDist6"></td><td class="rsDist6"></td><td class="rsDist6"></td></tr>
+                </table>
+            </div>
+            <div class="page-footer relative-footer">4</div>
+        </div>
+        <div class="page page-bg-01">
+            <div class="page-header">
+                <span class="page-header-doc-title">Keep Talking and Nobody Explodes Mod</span>
+                <span class="page-header-section-title">XORdered Keys</span>
+            </div>
+            <div class="page-content">
+                <div class="hstack gap2">
+                    <div>
+                        <table class="centered">
+                            <tr><td class="rsDist5"></td><td class="rsDist5"></td><td class="rsDist5"></td><td class="rsDist5"></td></tr>
+                            <tr><td class="rsDist5"></td><td class="rsDist5"></td><td class="rsDist5"></td><td class="rsDist5"></td></tr>
+                            <tr><td class="rsDist5"></td><td class="rsDist5"></td><td class="rsDist5"></td><td class="rsDist5"></td></tr>
+                            <tr><td class="rsDist5"></td><td class="rsDist5"></td><td class="rsDist5"></td><td class="rsDist5"></td></tr>
+                            <tr><td class="rsDist5"></td><td class="rsDist5"></td><td class="rsDist5"></td><td class="rsDist5"></td></tr>
+                            <tr><td class="rsDist5"></td><td class="rsDist5"></td><td class="rsDist5"></td><td class="rsDist5"></td></tr>
+                            <tr><td class="rsDist5"></td><td class="rsDist5"></td><td class="rsDist5"></td><td class="rsDist5"></td></tr>
+                            <tr><td class="rsDist5"></td><td class="rsDist5"></td><td class="rsDist5"></td><td class="rsDist5"></td></tr>
+                            <tr><td class="rsDist5"></td><td class="rsDist5"></td><td class="rsDist5"></td><td class="rsDist5"></td></tr>
+                            <tr><td class="rsDist5"></td><td class="rsDist5"></td><td class="rsDist5"></td><td class="rsDist5"></td></tr>
+                            <tr><td class="rsDist5"></td><td class="rsDist5"></td><td class="rsDist5"></td><td class="rsDist5"></td></tr>
+                            <tr><td class="rsDist5"></td><td class="rsDist5"></td><td class="rsDist5"></td><td class="rsDist5"></td></tr>
+                            <tr><td class="rsDist5"></td><td class="rsDist5"></td><td class="rsDist5"></td><td class="rsDist5"></td></tr>
+                        </table>
+                    </div>
+                    <div>
+                        <table class="centered">
+                            <tr><td class="rsDist4"></td><td class="rsDist4"></td><td class="rsDist4"></td><td class="rsDist4"></td><td class="rsDist4"></td></tr>
+                            <tr><td class="rsDist4"></td><td class="rsDist4"></td><td class="rsDist4"></td><td class="rsDist4"></td><td class="rsDist4"></td></tr>
+                            <tr><td class="rsDist4"></td><td class="rsDist4"></td><td class="rsDist4"></td><td class="rsDist4"></td><td class="rsDist4"></td></tr>
+                        </table>
+                    </div>
+                </div>
+                <p><i>In case you do not know your chess pieces,<br>
+                Queens move horizontally, vertically, and diagonally.<br>
+                Bishops move only diagonally.<br>
+				For this module, two positions are diagonal to each other if the horizontal and vertical distances between the two are equal.</i></p>
+                <table style="width: 100%;">
+                    <tr><th rowspan=2 colspan=2>Color</th><th colspan=3>Channel</th></tr>
+                    <tr><th>R</th><th>G</th><th>B</th></tr>
+                    <tr><th>Black</th><th class="black">K</th><th>F</th><th>F</th><th>F</th></tr>
+                    <tr><th>Blue</th><th class="blue">B</th><th>F</th><th>F</th><th>T</th></tr>
+                    <tr><th>Green</th><th class="green">G</th><th>F</th><th>T</th><th>F</th></tr>
+                    <tr><th>Cyan</th><th class="cyan">C</th><th>F</th><th>T</th><th>T</th></tr>
+                    <tr><th>Red</th><th class="red">R</th><th>T</th><th>F</th><th>F</th></tr>
+                    <tr><th>Magenta</th><th class="magenta">M</th><th>T</th><th>F</th><th>T</th></tr>
+                    <tr><th>Yellow</th><th class="yellow">Y</th><th>T</th><th>T</th><th>F</th></tr>
+                    <tr><th>White</th><th class="white">W</th><th>T</th><th>T</th><th>T</th></tr>
+                </table>
+                <table class="centered center-text">
+                    <tr><th>Dec.</th><td>0</td><td>1</td><td>2</td><td>3</td><td>4</td><td>5</td><td>6</td><td>7</td></tr>
+                    <tr><th>Bin.</th><td>000</td><td>001</td><td>010</td><td>011</td><td>100</td><td>101</td><<td>110</td><td>111</td></tr>
+                </table>
+            </div>
+            <div class="page-footer relative-footer">5</div>
+        </div>
+    </div>
+</body>
+</html>

@@ -50,7 +50,7 @@ public partial class OKeysBaseScript : MonoBehaviour {
 			keySelectables[x].transform.localPosition = Vector3.back;
 			var y = x;
 			keySelectables[x].OnInteract += delegate {
-				if (!buttonsPressed[x] && interactable)
+				if (!buttonsPressed[y] && interactable)
 					HandleIdxPress(y);
 				return false;
 			};
