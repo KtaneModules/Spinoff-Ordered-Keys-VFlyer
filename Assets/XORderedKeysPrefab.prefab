@@ -285,6 +285,7 @@ GameObject:
   - component: {fileID: 114649413105127418}
   - component: {fileID: 114205185130306976}
   - component: {fileID: 114469769466106968}
+  - component: {fileID: 114070426129704842}
   - component: {fileID: 114642518566202824}
   m_Layer: 0
   m_Name: XORderedKeysPrefab
@@ -1875,6 +1876,18 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   ShaderNames:
   - KT/Mobile/DiffuseTint
+--- !u!114 &114070426129704842
+MonoBehaviour:
+  m_ObjectHideFlags: 1
+  m_PrefabParentObject: {fileID: 0}
+  m_PrefabInternal: {fileID: 100100000}
+  m_GameObject: {fileID: 1473142999274896}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: adf69c2de51bd3c43bbd9bc22578ee08, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  _seed: 1
 --- !u!114 &114077265494987054
 MonoBehaviour:
   m_ObjectHideFlags: 1
@@ -2173,7 +2186,7 @@ MonoBehaviour:
   - {r: 0.47058824, g: 0, b: 0, a: 1}
   - {r: 0.47058824, g: 0, b: 0.47058824, a: 1}
   - {r: 0.47058824, g: 0.47058824, b: 0, a: 1}
-  - {r: 1, g: 1, b: 1, a: 1}
+  - {r: 0.8039216, g: 0.8039216, b: 0.8039216, a: 1}
   possibleDisplayTexts:
   - 0
   - 1
@@ -2182,7 +2195,7 @@ MonoBehaviour:
   - 4
   - 5
   - 6
-  - 7
+  - '#'
   possibleCBTexts:
   - K
   - B
@@ -2203,6 +2216,7 @@ MonoBehaviour:
   - W
   cbLeft: {fileID: 102533807344465860}
   cbRight: {fileID: 102191668278703578}
+  rsCore: {fileID: 114070426129704842}
 --- !u!114 &114644672630339490
 MonoBehaviour:
   m_ObjectHideFlags: 1

@@ -15,7 +15,7 @@ public class XORderedKeysScript : OKeysBaseScript {
 	const int desiredSolveKeyIdx = 7; // 007 for each idx in order, label, label color, key color.
 	const string alphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
 	List<int[]>[] distinctCombosCurRS = new List<int[]>[3];
-	int[][][] refValTables = new int[3][][];
+	int[][][] refValTables = new int[6][][];
 	static List<int[]> permutations;
 
 	void HandleRuleSeed()
@@ -34,7 +34,7 @@ public class XORderedKeysScript : OKeysBaseScript {
         }
 		// Shuffle the table that is used to determine the values.
 		permutations = comboGenerator.GeneratePermutations(6);
-        for (var x = 0; x < 3; x++)
+        for (var x = 0; x < 6; x++)
         {
 			var completedTable = new int[6][];
 			// Start with all 720 combinations.
@@ -83,6 +83,7 @@ public class XORderedKeysScript : OKeysBaseScript {
 		for (var x = 0; x < keyCount; x++)
 		{
 			var y = x;
+			keySelectables[x].transform.localPosition = Vector3.back;
 			keySelectables[x].OnInteract += delegate {
 				if (!buttonsPressed[y] && interactable)
 					HandleIdxPress(y);
@@ -114,8 +115,55 @@ public class XORderedKeysScript : OKeysBaseScript {
 		HandleNewStage();
 	}
 
-	bool CanTriggerInfraction()
+	bool CanTriggerInfraction(int[] maskKeyIdxes, int[] curHiddenKeyIdxes, bool logInfraction = false)
     {
+		if (maskKeyIdxes.Length != curHiddenKeyIdxes.Length) return false;
+		var maskKeyVals = new List<int>();
+		var dispKeyVals = new List<int>();
+		for (var x = 0; x < maskKeyIdxes.Length; x++)
+        {
+			var y = x;
+			var displayedKeyIdx = curHiddenKeyIdxes[x] ^ maskKeyIdxes[x];
+			var curKeyClrIdx = displayedKeyIdx % 8;
+			var curLabClrIdx = displayedKeyIdx / 8 % 8;
+			var curLabIdx = displayedKeyIdx / 64 % 8;
+			// Desired Key Idx.
+			var cntMetDesired = (curKeyClrIdx == 7 ? 1 : 0) + (curLabClrIdx == 0 ? 1 : 0) + (curLabIdx == 0 ? 1 : 0);
+			// Disordered Keys Condition
+			var cntMetDisord = (curKeyClrIdx == 0 ? 1 : 0) + (curLabClrIdx == 0 ? 1 : 0) + (curLabIdx == 7 ? 1 : 0);
+			if (cntMetDesired == 2 ||
+				(curKeyClrIdx == 7 && curLabClrIdx != 0 && curLabIdx != 0) || // White keys without the label 0 in black
+				(curKeyClrIdx != 7 && curLabIdx == 0) || // Keys with the label 0 that are not white
+				curLabClrIdx == 7 || // White colored label
+				cntMetDisord > 1 // Basically more than 1 missing property.
+				)
+			{
+				if (logInfraction)
+					QuickLog("Infraction detected on key #{0}, the left-most key that is part of a generally invalid state.", x + 1);
+				return true;
+			}
+			if (cntMetDesired == 3) continue; // Skip displayed white keys with a black label 0.
+			var maskKeyClrIdx = maskKeyIdxes[x] % 8;
+			var maskLabClrIdx = maskKeyIdxes[x] / 8 % 8;
+			var maskLabIdx = maskKeyIdxes[x] / 64 % 8;
+			maskKeyVals.Add(refValTables[2][refValTables[0][maskKeyClrIdx - 1][y]][refValTables[1][maskLabClrIdx - 1][maskLabIdx - 1]]);
+			if (curLabIdx == 7) // Label #
+				dispKeyVals.Add(refValTables[5][curKeyClrIdx - 1][curLabClrIdx - 1]);
+			else if (curKeyClrIdx == 0) // Black colored key
+				dispKeyVals.Add(refValTables[4][refValTables[1][curLabClrIdx - 1][curLabIdx - 1]][x]);
+			else if (curLabClrIdx == 0) // Black colored label
+				dispKeyVals.Add(refValTables[3][refValTables[1][curKeyClrIdx - 1][y]][curLabIdx - 1]);
+			else
+				dispKeyVals.Add(refValTables[2][refValTables[0][curKeyClrIdx - 1][y]][refValTables[1][curLabClrIdx - 1][curLabIdx - 1]]);
+        }
+		//QuickLogDebug("Mv:{0}", maskKeyVals.Join());
+		//QuickLogDebug("Dv:{0}", dispKeyVals.Join());
+		var distMaskKeyVals = maskKeyVals.Distinct().ToList();
+		var maskCombo = maskKeyVals.Select(a => distMaskKeyVals.IndexOf(a));
+		//QuickLogDebug("Mc:{0}", maskCombo.Join());
+		var distDispKeyVals = dispKeyVals.Distinct().ToList();
+		var dispCombo = dispKeyVals.Select(a => distDispKeyVals.IndexOf(a));
+		//QuickLogDebug("Dc:{0}", dispCombo.Join());
 		return false;
     }
 
@@ -123,22 +171,53 @@ public class XORderedKeysScript : OKeysBaseScript {
     {
 		cbLeft.text = "";
 		cbRight.text = "";
+		var attemptCnt = 0;
 	retryGen:
-		var distinctCombos = Enumerable.Range(0, 216).ToArray().Shuffle();
+		attemptCnt++;
+		var distinctCombos = Enumerable.Range(0, 216).ToArray().Shuffle().Take(keyCount).ToArray();
         for (var x = 0; x < keyCount; x++)
         {
 			var newIdxesEach = new int[3];
+			var divisor = 1;
 			for (var y = 0; y < 3; y++)
-				newIdxesEach[y] = Random.Range(1, 7);
+			{
+				newIdxesEach[y] = (distinctCombos[x] / divisor % 6) + 1;
+				divisor *= 6;
+			}
 			var idxToUse = 0;
 			for (var y = 0; y < 3; y++)
 				idxToUse = idxToUse * 8 + newIdxesEach[y];
 			maskKeyIdxes[x] = idxToUse;
 			hiddenKeyIdxes[x] = idxToUse ^ desiredSolveKeyIdx;
         }
-		hiddenKeyIdxes.Shuffle();
+		// Gather all permutations that do not break the
+		var safePerms = new List<int[]>();
+		foreach (var aPerm in permutations)
+		{
+			if (aPerm.SequenceEqual(aPerm.OrderBy(a => a))) continue;
+			
+			var hiddenKeyCurPerm = aPerm.Select(a => hiddenKeyIdxes[a]).ToArray();
+			if (!CanTriggerInfraction(maskKeyIdxes, hiddenKeyCurPerm))
+				safePerms.Add(aPerm);
+		}
+		//QuickLogDebug("Ps:[{0}]", safePerms.Select(a => a.Join("")).Join("];["));
+		var startingPerms = new List<int[]>();
+		foreach (var aSafePerm in safePerms)
+        {
+			var hiddenKeyCurPerm = aSafePerm.Select(a => hiddenKeyIdxes[a]).ToArray();
+			var curDispPerm = Enumerable.Range(0, keyCount).Select(a => hiddenKeyCurPerm[a] ^ maskKeyIdxes[a]).ToArray();
+			if (curDispPerm.All(a => a != desiredSolveKeyIdx))
+				startingPerms.Add(aSafePerm);
+		}
+		//QuickLogDebug(startingPerms.Count.ToString());
+		if (!startingPerms.Any() && attemptCnt < 50) goto retryGen;
+		else if (startingPerms.Any())
+		{
+			var randomPerm = startingPerms.PickRandom();
+			hiddenKeyIdxes = randomPerm.Select(a => hiddenKeyIdxes[a]).ToArray();
+		}
 
-        QuickLog("The masked keys are {0}", maskKeyIdxes.Select(a => string.Format("{0}{1}{2}", possibleCBTexts[a % 8], possibleDisplayTexts[a / 64 % 8], possibleCBTexts[a / 8 % 8])).Join());
+		QuickLog("The masked keys are {0}", maskKeyIdxes.Select(a => string.Format("{0}{1}{2}", possibleCBTexts[a % 8], possibleDisplayTexts[a / 64 % 8], possibleCBTexts[a / 8 % 8])).Join());
 		QuickLog("The hidden keys are {0}", hiddenKeyIdxes.Select(a => string.Format("{0}{1}{2}", possibleCBTexts[a % 8], possibleDisplayTexts[a / 64 % 8], possibleCBTexts[a / 8 % 8])).Join());
 
 		StartCoroutine(HandleResetAnim());

@@ -70,7 +70,7 @@ public class DistinctComboScript {
 			var nextCombo = new List<List<int>>();
 			foreach (var aCombo in combos)
             {
-				var remainingOptionsCurCombo = Enumerable.Range(0, itemCount).Where(a => !aCombo.Contains(a));
+				var remainingOptionsCurCombo = Enumerable.Range(0, itemCount).Where(a => !aCombo.Contains(a)).ToArray();
 				foreach (var option in remainingOptionsCurCombo)
 					nextCombo.Add(aCombo.Concat(new[] { option }).ToList());
             }

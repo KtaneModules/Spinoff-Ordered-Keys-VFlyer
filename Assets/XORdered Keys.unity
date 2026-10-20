@@ -220,7 +220,7 @@ Prefab:
     m_RemovedComponents: []
   m_ParentPrefab: {fileID: 100100000, guid: 8814ea52310d2614a9feda02ec355ae4, type: 2}
   m_IsPrefabParent: 0
---- !u!1001 &1275283546
+--- !u!1001 &885890920
 Prefab:
   m_ObjectHideFlags: 0
   serializedVersion: 2
@@ -258,11 +258,6 @@ Prefab:
     - target: {fileID: 4792765684393564, guid: 9fa79e18517371e4a85d0c5c0c5ed8a6, type: 2}
       propertyPath: m_RootOrder
       value: 3
-      objectReference: {fileID: 0}
-    - target: {fileID: 114469769466106968, guid: 9fa79e18517371e4a85d0c5c0c5ed8a6,
-        type: 2}
-      propertyPath: _colorblindMode
-      value: 0
       objectReference: {fileID: 0}
     m_RemovedComponents: []
   m_ParentPrefab: {fileID: 100100000, guid: 9fa79e18517371e4a85d0c5c0c5ed8a6, type: 2}
