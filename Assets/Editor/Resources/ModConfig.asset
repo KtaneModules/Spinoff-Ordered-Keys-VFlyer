@@ -14,7 +14,7 @@ MonoBehaviour:
   id: orderedKeysSpinoffs
   title: Spinoff Ordered Keys
   author: VFlyer
-  description: 'Spinoff Ordered Keys ver 1.0.1
+  description: 'Spinoff Ordered Keys ver 1.1.01
 
     No, this is not the Ordered Keys that you all know and love. It still loves to
     reset on you.
@@ -39,6 +39,6 @@ MonoBehaviour:
     Ordered Keys Model by Speakingevil
 
 '
-  version: 1.1
+  version: 1.1.01
   outputFolder: build
   previewImage: {fileID: 2800000, guid: cc090e437ed8f7a46a259d5a157328e9, type: 3}

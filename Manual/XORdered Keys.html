@@ -197,8 +197,9 @@
                 <img src="img/Component/Ordered Keys.svg" class="diagram">
                 <h2>On the XORs of Ordered Keys</h2>
                 <div class="flavour-texts">
-                    <p style="color: gray" class="flavour-text">The keys you see right now are not the keys you are wanting to see.</p>
-                    <p style="left: 10px; top: 2px; color: lightgray;" class="flavour-text">The keys you see right now are not the keys you wanted to see.</p>
+                    <p style="color: black" class="flavour-text">The keys you see right now are not the keys you wanted to see.</p>
+                    <p style="left: 10px; top: 2px; color: gray;" class="flavour-text">The keys you see right now are not the keys you wanted to see.</p>
+                    <p style="left: 20px; top: 4px; color: white;" class="flavour-text">The keys you see right now are not the keys you wanted to see.</p>
                 </div>
                 <p class="appendix-reference" id="appendix-reference">See <a href="Appendix ORDER.html">Appendix ORDER</a> for identifying modules in Ordered Keys family.</p>
                 <p>This module consists of 6 colored keys, each of which is labeled with a colored number.</p>
@@ -206,12 +207,13 @@
                 <p>The possible colors for both the keys and the numbers labelling them are: (R)ed, (G)reen, (B)lue, (C)yan, (M)agenta, (Y)ellow.<br>
                 Any of the numbers 1 - 6 may appear on each of the keys, in addition to #, which represents the number 7.</p>
                 <p>The key that is shown when hovered over is known as the “mask”.
-                This “mask” applies an XOR operation to a hidden key that results in the key displayed when that key is not hovered over:</p>
+                This “mask” applies an XOR operation to a hidden key:</p>
                 <ul>
                     <li>For each RGB channel on the keys’ color, if exactly one channel is active on either key, the resulting channel of the displayed key color is also active.</li>
                     <li>For each RGB channel on the keys’ label color, if exactly one channel is active on either key, the resulting channel of the displayed label color is also active.</li>
                     <li>For each significant binary digit on the keys’ label’s binary representation, if there is exactly one bit that is a 1 in the same position, the resulting bit in the displayed label’s binary representation is also 1.</li>
                 </ul>
+				<p>Another key, known as the “proxy” key, is XORed in the same fashion as the “masked” key that results in the key displayed when that key is not hovered over. This “proxy” key is also hidden, stays in the same location, and only changes on a reset.</p>
                 <p>If colorblind mode is enabled, the display will show the color of the displayed key on the left and the “mask” on the right, abbreviated as the following, with “M:” on the right key:<br>
                 <code>&lt;key color&gt;&lt;label&gt;&lt;label color&gt;</code></p>
                 <p>Selecting 2 keys will swap the hidden keys and display the results after swapping those two.
@@ -228,6 +230,7 @@
             <div class="page-content">
                 <h3>Invalid State Handling</h3>
                 <p>Whenever an invalid state is reached, the module will use this system for each infraction every time a pair of keys are swapped. <strong>At most one infraction can occur per swap.</strong></p>
+				<p>Infractions only count after the first swap, after a reset.</p>
                 <ol class="listPenalty">
                     <li>Play a fake strike sound, keys swapped remain in their new locations.</li>
                     <li>Incur a strike, keys swapped are reverted back to their last locations, <strong>keys swapped back into an invalid state do not incur an extra infraction.</strong></li>
